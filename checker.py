@@ -9,8 +9,7 @@ from bs4 import BeautifulSoup
 # To go back to the real watch, comment the Kannadiga line and uncomment the Gandaberunda line.
 PRODUCT_URL = (
     "https://hmtwatches.in/"
-    # "product-1179-hmt-womens-gandaberunda-jlss-01"
-    "product-1254-hmt-kannadiga-ladies-jlgg-01"
+    "product-1179-hmt-womens-gandaberunda-jlss-01"
 )
 
 STATE_FILE = Path("state.json")
