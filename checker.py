@@ -9,7 +9,8 @@ from bs4 import BeautifulSoup
 
 PRODUCT_URL = (
     "https://hmtwatches.in/"
-    "product-1179-hmt-womens-gandaberunda-jlss-01"
+    #"product-1179-hmt-womens-gandaberunda-jlss-01"
+    "product-1254-hmt-kannadiga-ladies-jlgg-01"
 )
 
 STATE_FILE = Path("state.json")
