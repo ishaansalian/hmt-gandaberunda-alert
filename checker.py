@@ -1,26 +1,27 @@
-
 import os
 import json
-import re
 from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
 
+# For testing, the Kannadiga (in stock) is active.
+# To go back to the real watch, comment the Kannadiga line and uncomment the Gandaberunda line.
 PRODUCT_URL = (
     "https://hmtwatches.in/"
-    #"product-1179-hmt-womens-gandaberunda-jlss-01"
+    # "product-1179-hmt-womens-gandaberunda-jlss-01"
     "product-1254-hmt-kannadiga-ladies-jlgg-01"
 )
 
 STATE_FILE = Path("state.json")
 TOPIC = os.environ["NTFY_TOPIC"]
 
+
 def check_stock():
     response = requests.get(
         PRODUCT_URL,
         headers={"User-Agent": "Mozilla/5.0 HMTStockChecker/1.0"},
-        timeout=20
+        timeout=20,
     )
     response.raise_for_status()
 
@@ -45,17 +46,14 @@ def check_stock():
 
     for button in actions:
         label = button.get_text(" ", strip=True).lower()
-        onclick = button.get("onclick", "")
+        classes = " ".join(button.get("class", [])).lower()
 
+        # No onclick check: the site's JS function names may differ per product.
         if (
             ("add to cart" in label or "buy now" in label)
-            and re.search(
-                r"\b(add_cart|update_product_details_cart)\s*\(",
-                onclick
-            )
             and not button.has_attr("disabled")
             and button.get("aria-disabled") != "true"
-            and "disabled" not in button.get("class", [])
+            and "disabled" not in classes
         ):
             available = True
 
@@ -67,6 +65,11 @@ def check_stock():
 
     if available:
         return "in_stock"
+
+    # Debug output so the Action log shows what the page actually looked like
+    print("DEBUG stock_text:", repr(stock_text))
+    for button in actions:
+        print("DEBUG button:", str(button)[:500])
 
     raise RuntimeError("Stock status unclear; refusing to guess")
 
@@ -92,9 +95,9 @@ def main():
                 "Title": "HMT WATCH RESTOCK!",
                 "Priority": "urgent",
                 "Click": PRODUCT_URL,
-                "Tags": "watch"
+                "Tags": "watch",
             },
-            timeout=20
+            timeout=20,
         )
         result.raise_for_status()
 
